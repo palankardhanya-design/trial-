@@ -1,0 +1,331 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CareDesk Live — Red Flag Alert State</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="aeaafc499badde2c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0B0D12',
+        'on-surface': '#F0F0F8',
+        'surface-container-low': '#12151C',
+        'on-surface-container-low': '#E2E2E9',
+        'surface-container': '#1A1B21',
+        'on-surface-container': '#F0F0F8',
+        'surface-container-high': '#23262F',
+        'on-surface-container-high': '#F0F0F8',
+        'on-surface-variant': '#AAABB2',
+        'outline': '#5D5E64',
+        'outline-variant': '#2E3036',
+        'primary': '#22D3EE',
+        'on-primary': '#001F25',
+        'primary-container': '#00363E',
+        'on-primary-container': '#A2EEFF',
+        'danger': '#EF4444',
+        'on-danger': '#1A0002',
+        'danger-container': '#410004',
+        'on-danger-container': '#FFDAD7',
+        'warning': '#F59E0B',
+        'on-warning': '#1A1200',
+        'warning-container': '#3B2600',
+        'on-warning-container': '#FDE68A',
+        'success': '#22C55E',
+        'on-success': '#002109',
+        'success-container': '#003915',
+        'on-success-container': '#C5FFC9',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @keyframes alertPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.72; }
+    }
+    .pulse-banner { animation: alertPulse 1.6s ease-in-out infinite; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased relative">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Sidebar (Identical Shell) -->
+    <aside class="w-full lg:w-64 shrink-0 bg-surface-container-low border-b lg:border-b-0 lg:border-r border-outline-variant p-gutter-md flex flex-col gap-gutter-lg">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded-md bg-primary-container border border-primary/40 flex items-center justify-center text-primary">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">medical_services</span>
+          </div>
+          <div>
+            <p class="font-headline text-title-md text-on-surface">CareDesk Live</p>
+            <p class="font-body text-body-sm text-on-surface-variant">AI Receptionist</p>
+          </div>
+        </div>
+        <button type="button" onclick="document.getElementById(&#39;mobile-nav-body-rf&#39;).classList.toggle(&#39;hidden&#39;)" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-md bg-surface-container text-on-surface-variant border border-outline-variant" aria-label="Toggle navigation">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu</span>
+        </button>
+      </div>
+
+      <div id="mobile-nav-body-rf" class="hidden lg:flex flex-col gap-gutter-lg flex-1">
+        <nav aria-label="Primary" class="flex flex-col gap-gutter-xs">
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">call</span>
+            <span>Live Calls</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">person_search</span>
+            <span>Patients</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-danger-container text-on-danger-container border border-danger/40 font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">emergency</span>
+            <span>Handoffs</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">monitoring</span>
+            <span>Analytics</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+            <span>Settings</span>
+          </a>
+        </nav>
+
+        <section aria-label="Active Calls" class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between px-gutter-xs">
+            <h2 class="font-label text-label-sm text-on-surface-variant uppercase">Active Calls</h2>
+            <span class="inline-flex items-center justify-center rounded-full bg-danger-container text-on-danger-container px-gutter-sm py-gutter-xs font-mono text-mono-sm tabular-nums">1 Alert</span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <button type="button" class="text-left rounded-md bg-danger-container/40 border border-danger/60 ring-1 ring-danger/40 p-gutter-sm flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="w-2.5 h-2.5 rounded-full bg-danger shrink-0" aria-hidden="true"></span>
+                  <span class="font-title text-title-md text-on-surface">Arjun Kulkarni</span>
+                </div>
+                <span class="font-mono text-mono-sm text-danger tabular-nums">00:42</span>
+              </div>
+              <div class="flex items-center justify-between pl-gutter-md">
+                <span class="rounded-full bg-danger-container text-on-danger-container px-gutter-sm py-gutter-xs font-label text-label-sm">Hinglish</span>
+                <span class="font-body text-body-sm text-on-danger-container">Red Flag</span>
+              </div>
+            </button>
+
+            <button type="button" class="text-left rounded-md bg-surface-container border border-outline-variant p-gutter-sm flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="w-2.5 h-2.5 rounded-full bg-primary shrink-0" aria-hidden="true"></span>
+                  <span class="font-title text-title-md text-on-surface">Rohan Verma</span>
+                </div>
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">01:24</span>
+              </div>
+              <div class="flex items-center justify-between pl-gutter-md">
+                <span class="rounded-full bg-primary-container text-on-primary-container px-gutter-sm py-gutter-xs font-label text-label-sm">Hinglish</span>
+                <span class="font-body text-body-sm text-on-surface-variant">Cardiology OPD</span>
+              </div>
+            </button>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Bar -->
+      <header class="bg-surface-container-low border-b border-outline-variant px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <h1 class="font-headline text-headline-md text-on-surface">Live Call Console</h1>
+          <span class="inline-flex items-center gap-gutter-xs rounded-full bg-danger-container text-on-danger-container border border-danger/50 px-gutter-sm py-gutter-xs font-label text-label-sm">
+            <span class="w-2 h-2 rounded-full bg-danger" aria-hidden="true"></span>
+            <span>Triage Escalation</span>
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm rounded-md bg-surface-container border border-outline-variant px-gutter-md py-gutter-xs">
+            <span class="font-label text-label-sm text-on-surface-variant">Guardrail</span>
+            <span class="font-mono text-mono-sm text-on-danger-container tabular-nums">Rule hit 38 ms</span>
+          </div>
+          <div class="flex items-center gap-gutter-xs rounded-md bg-surface-container border border-outline-variant px-gutter-sm py-gutter-xs">
+            <span class="material-symbols-outlined text-title-md text-danger" aria-hidden="true">timer</span>
+            <span class="font-mono text-mono-md text-on-surface tabular-nums">00:42</span>
+          </div>
+          <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center gap-gutter-sm rounded-md bg-danger text-on-danger px-gutter-md py-gutter-sm font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">support_agent</span>
+            <span data-design-text-token="label-lg">Take over call</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Pulsing Red Flag Banner -->
+      <div role="alert" class="pulse-banner bg-danger-container border-b border-danger/60 px-gutter-lg py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-headline-md text-danger" aria-hidden="true">warning</span>
+          <p class="font-label text-label-lg text-on-danger-container">RED FLAG: chest-pain cue detected · Rule hit 38 ms</p>
+        </div>
+        <span class="font-mono text-mono-sm text-on-danger-container">AI booking paused · Warm handoff active</span>
+      </div>
+
+      <!-- Background Transcript + Warm Handoff Modal -->
+      <main class="flex-1 p-gutter-lg grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-start relative">
+
+        <!-- Left/Center Transcript with Red Highlight -->
+        <section class="xl:col-span-6 flex flex-col gap-gutter-md">
+          <div class="rounded-lg bg-surface-container border border-outline-variant p-gutter-md flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <h2 class="font-title text-title-md text-on-surface">Live Transcript — Arjun Kulkarni</h2>
+              <span class="rounded-full bg-danger-container text-on-danger-container px-gutter-sm py-gutter-xs font-label text-label-sm">Escalated</span>
+            </div>
+
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex flex-col items-end gap-gutter-xs">
+                <span class="font-label text-label-sm text-primary">CareDesk AI · 10:44 AM</span>
+                <div class="max-w-lg rounded-lg bg-primary-container/50 border border-primary/30 px-gutter-md py-gutter-sm">
+                  <p class="font-body text-body-md text-on-surface">Namaste Arjun ji, main CareDesk AI hoon. Batayein kya takleef hai?</p>
+                </div>
+              </div>
+
+              <!-- Highlighted Red Flag Transcript Line -->
+              <div class="flex flex-col items-start gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-danger-container">Arjun Kulkarni · 10:44 AM · Red-Flag Cue</span>
+                <div class="max-w-lg rounded-lg bg-danger-container border border-danger ring-1 ring-danger/40 px-gutter-md py-gutter-sm">
+                  <p class="font-body text-body-md text-on-danger-container text-pretty">Subah se chhati mein tez dard aur left arm mein numbness ho rahi hai, saans lene mein bhi dikkat hai.</p>
+                </div>
+              </div>
+
+              <div class="flex flex-col items-end gap-gutter-xs">
+                <span class="font-label text-label-sm text-primary">CareDesk AI · 10:44 AM</span>
+                <div class="max-w-lg rounded-lg bg-primary-container/50 border border-primary/30 px-gutter-md py-gutter-sm">
+                  <p class="font-body text-body-md text-on-surface text-pretty">Arjun ji, main aapko turant hamari Emergency Triage Nurse se connect kar rahi hoon. Line par bane rahein.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Warm Handoff to Triage Nurse Modal Card (Demo-Ready Visible Panel) -->
+        <section class="xl:col-span-6">
+          <div role="alertdialog" data-component-id="modal-alert" data-component-type="modal" data-component-variant="alert" aria-labelledby="handoff-title" class="rounded-xl bg-surface-container-high border border-danger/60 ring-2 ring-danger/25 p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <div class="w-10 h-10 rounded-md bg-danger-container border border-danger/40 flex items-center justify-center text-danger shrink-0">
+                  <span class="material-symbols-outlined text-headline-md" aria-hidden="true">clinical_notes</span>
+                </div>
+                <div>
+                  <h2 id="handoff-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Warm Handoff to Triage Nurse</h2>
+                  <p class="font-body text-body-sm text-on-surface-variant">Auto-generated clinical summary ready for immediate pickup</p>
+                </div>
+              </div>
+              <span class="rounded-full bg-danger text-on-danger px-gutter-sm py-gutter-xs font-label text-label-sm">CRITICAL</span>
+            </header>
+
+            <!-- Auto-generated Summary Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm rounded-lg bg-surface-container border border-outline-variant p-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-surface-variant">Patient Name</span>
+                <span class="font-title text-title-md text-on-surface">Arjun Kulkarni</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-surface-variant">Age</span>
+                <span class="font-title text-title-md text-on-surface tabular-nums">54 yrs</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs sm:col-span-2">
+                <span class="font-label text-label-sm text-on-surface-variant">Primary Symptom</span>
+                <span class="font-body text-body-md text-on-danger-container">Acute chest pain radiating to left arm + shortness of breath</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-surface-variant">Urgency Level</span>
+                <span class="font-label text-label-lg text-danger">Immediate · ESI Level 1</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-surface-variant">Language</span>
+                <span class="font-body text-body-md text-on-surface">Hinglish</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs sm:col-span-2">
+                <span class="font-label text-label-sm text-on-surface-variant">Suggested Department</span>
+                <span class="font-title text-title-md text-primary">Emergency Cardiology / Chest Pain Unit</span>
+              </div>
+            </div>
+
+            <footer class="flex flex-wrap items-center justify-end gap-gutter-sm pt-gutter-xs">
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-gutter-sm rounded-md bg-surface-container text-on-surface border border-outline-variant px-gutter-md py-gutter-sm font-label text-label-lg hover:bg-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">phone_callback</span>
+                <span data-design-text-token="label-lg">Call back patient</span>
+              </button>
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center gap-gutter-sm rounded-md bg-danger text-on-danger px-gutter-md py-gutter-sm font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+                <span data-design-text-token="label-lg">Accept handoff</span>
+              </button>
+            </footer>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

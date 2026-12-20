@@ -1,0 +1,447 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CareDesk Live — Live Call Console</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="aeaafc499badde2c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0B0D12',
+        'on-surface': '#F0F0F8',
+        'surface-container-low': '#12151C',
+        'on-surface-container-low': '#E2E2E9',
+        'surface-container': '#1A1B21',
+        'on-surface-container': '#F0F0F8',
+        'surface-container-high': '#23262F',
+        'on-surface-container-high': '#F0F0F8',
+        'on-surface-variant': '#AAABB2',
+        'outline': '#5D5E64',
+        'outline-variant': '#2E3036',
+        'primary': '#22D3EE',
+        'on-primary': '#001F25',
+        'primary-container': '#00363E',
+        'on-primary-container': '#A2EEFF',
+        'danger': '#EF4444',
+        'on-danger': '#1A0002',
+        'danger-container': '#410004',
+        'on-danger-container': '#FFDAD7',
+        'warning': '#F59E0B',
+        'on-warning': '#1A1200',
+        'warning-container': '#3B2600',
+        'on-warning-container': '#FDE68A',
+        'success': '#22C55E',
+        'on-success': '#002109',
+        'success-container': '#003915',
+        'on-success-container': '#C5FFC9',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.45); opacity: 0.7; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+    .wave-bar { animation: wavePulse 1.3s ease-in-out infinite; transform-origin: center; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Sidebar -->
+    <aside id="sidebar-nav" class="w-full lg:w-64 shrink-0 bg-surface-container-low border-b lg:border-b-0 lg:border-r border-outline-variant p-gutter-md flex flex-col gap-gutter-lg">
+      <!-- Brand -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded-md bg-primary-container border border-primary/40 flex items-center justify-center text-primary">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">medical_services</span>
+          </div>
+          <div>
+            <p class="font-headline text-title-md text-on-surface">CareDesk Live</p>
+            <p class="font-body text-body-sm text-on-surface-variant">AI Receptionist</p>
+          </div>
+        </div>
+        <button type="button" onclick="document.getElementById(&#39;mobile-nav-body&#39;).classList.toggle(&#39;hidden&#39;)" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-md bg-surface-container text-on-surface-variant border border-outline-variant" aria-label="Toggle navigation">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu</span>
+        </button>
+      </div>
+
+      <div id="mobile-nav-body" class="hidden lg:flex flex-col gap-gutter-lg flex-1">
+        <!-- Primary Navigation -->
+        <nav aria-label="Primary" class="flex flex-col gap-gutter-xs">
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-primary-container/60 text-primary border border-primary/30 font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">call</span>
+            <span>Live Calls</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">person_search</span>
+            <span>Patients</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">emergency</span>
+            <span>Handoffs</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">monitoring</span>
+            <span>Analytics</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+            <span>Settings</span>
+          </a>
+        </nav>
+
+        <!-- Active Calls Queue -->
+        <section aria-label="Active Calls" class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between px-gutter-xs">
+            <h2 class="font-label text-label-sm text-on-surface-variant uppercase">Active Calls</h2>
+            <span class="inline-flex items-center justify-center rounded-full bg-primary-container text-on-primary-container px-gutter-sm py-gutter-xs font-mono text-mono-sm tabular-nums">4</span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <!-- Selected Active Call -->
+            <button type="button" class="text-left rounded-md bg-surface-container-high border border-primary/40 ring-1 ring-primary/20 p-gutter-sm flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="w-2.5 h-2.5 rounded-full bg-primary shrink-0" aria-hidden="true"></span>
+                  <span class="font-title text-title-md text-on-surface">Rohan Verma</span>
+                </div>
+                <span class="font-mono text-mono-sm text-primary tabular-nums">01:24</span>
+              </div>
+              <div class="flex items-center justify-between pl-gutter-md">
+                <span class="rounded-full bg-primary-container text-on-primary-container px-gutter-sm py-gutter-xs font-label text-label-sm">Hinglish</span>
+                <span class="font-body text-body-sm text-on-surface-variant">Cardiology OPD</span>
+              </div>
+            </button>
+
+            <!-- Call 2 -->
+            <button type="button" class="text-left rounded-md bg-surface-container border border-outline-variant p-gutter-sm flex flex-col gap-gutter-xs hover:bg-surface-container-high transition-colors duration-state-change">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="w-2.5 h-2.5 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                  <span class="font-title text-title-md text-on-surface">Meera Iyer</span>
+                </div>
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">02:10</span>
+              </div>
+              <div class="flex items-center justify-between pl-gutter-md">
+                <span class="rounded-full bg-surface-container-high text-on-surface-variant px-gutter-sm py-gutter-xs font-label text-label-sm">English</span>
+                <span class="font-body text-body-sm text-success">Booked</span>
+              </div>
+            </button>
+
+            <!-- Call 3 -->
+            <button type="button" class="text-left rounded-md bg-surface-container border border-outline-variant p-gutter-sm flex flex-col gap-gutter-xs hover:bg-surface-container-high transition-colors duration-state-change">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="w-2.5 h-2.5 rounded-full bg-primary shrink-0" aria-hidden="true"></span>
+                  <span class="font-title text-title-md text-on-surface">Lakshmi Nair</span>
+                </div>
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">00:48</span>
+              </div>
+              <div class="flex items-center justify-between pl-gutter-md">
+                <span class="rounded-full bg-surface-container-high text-on-surface-variant px-gutter-sm py-gutter-xs font-label text-label-sm">Kannada</span>
+                <span class="font-body text-body-sm text-on-surface-variant">Follow-up</span>
+              </div>
+            </button>
+
+            <!-- Call 4 -->
+            <button type="button" class="text-left rounded-md bg-surface-container border border-outline-variant p-gutter-sm flex flex-col gap-gutter-xs hover:bg-surface-container-high transition-colors duration-state-change">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="w-2.5 h-2.5 rounded-full bg-warning shrink-0" aria-hidden="true"></span>
+                  <span class="font-title text-title-md text-on-surface">Suresh Patel</span>
+                </div>
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">00:19</span>
+              </div>
+              <div class="flex items-center justify-between pl-gutter-md">
+                <span class="rounded-full bg-surface-container-high text-on-surface-variant px-gutter-sm py-gutter-xs font-label text-label-sm">Hindi</span>
+                <span class="font-body text-body-sm text-on-surface-variant">ID Check</span>
+              </div>
+            </button>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Bar -->
+      <header class="bg-surface-container-low border-b border-outline-variant px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <h1 class="font-headline text-headline-md text-on-surface">Live Call Console</h1>
+          <span class="inline-flex items-center gap-gutter-xs rounded-full bg-primary-container text-on-primary-container border border-primary/30 px-gutter-sm py-gutter-xs font-label text-label-sm">
+            <span class="w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+            <span>Safe AI Lane</span>
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-md">
+          <!-- Latency Meter -->
+          <div class="flex items-center gap-gutter-sm rounded-md bg-surface-container border border-outline-variant px-gutter-md py-gutter-xs">
+            <span class="font-label text-label-sm text-on-surface-variant">Latency</span>
+            <span class="font-mono text-mono-sm text-on-surface tabular-nums">ASR 142 ms</span>
+            <span class="text-on-surface-variant" aria-hidden="true">·</span>
+            <span class="font-mono text-mono-sm text-on-surface tabular-nums">LLM 298 ms</span>
+            <span class="text-on-surface-variant" aria-hidden="true">·</span>
+            <span class="font-mono text-mono-sm text-on-surface tabular-nums">TTS 164 ms</span>
+            <span class="rounded-full bg-success-container text-on-success-container px-gutter-sm py-gutter-xs font-mono text-mono-sm tabular-nums">604 / 800 ms</span>
+          </div>
+
+          <!-- Call Timer -->
+          <div class="flex items-center gap-gutter-xs rounded-md bg-surface-container border border-outline-variant px-gutter-sm py-gutter-xs">
+            <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">timer</span>
+            <span class="font-mono text-mono-md text-on-surface tabular-nums">01:24</span>
+          </div>
+
+          <!-- Take over call -->
+          <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center gap-gutter-sm rounded-md bg-danger text-on-danger px-gutter-md py-gutter-sm font-label text-label-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger transition-opacity duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">support_agent</span>
+            <span data-design-text-token="label-lg">Take over call</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Content Grid -->
+      <main class="flex-1 p-gutter-lg grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-start">
+
+        <!-- Center Column: Waveform + Transcript + Stepper -->
+        <section class="xl:col-span-8 flex flex-col gap-gutter-lg">
+
+          <!-- Live Audio Waveform Card -->
+          <div class="rounded-lg bg-surface-container border border-outline-variant p-gutter-md flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <div class="w-10 h-10 rounded-full bg-primary-container text-primary flex items-center justify-center font-headline text-title-md">RV</div>
+                <div>
+                  <h2 class="font-title text-title-md text-on-surface">Rohan Verma · +91 98204 •••• 12</h2>
+                  <p class="font-body text-body-sm text-on-surface-variant">Cardiology OPD Booking · Hinglish Voice Channel</p>
+                </div>
+              </div>
+              <span class="rounded-full bg-primary-container text-on-primary-container border border-primary/30 px-gutter-sm py-gutter-xs font-label text-label-sm">AI Speaking</span>
+            </div>
+
+            <!-- Clean Waveform -->
+            <div class="rounded-md bg-surface-container-low border border-outline-variant px-gutter-md py-gutter-md flex items-center justify-center gap-gutter-xs h-20" aria-label="Live audio waveform">
+              <span class="wave-bar w-1.5 h-6 rounded-full bg-primary/60" style="animation-delay: 0.05s"></span>
+              <span class="wave-bar w-1.5 h-10 rounded-full bg-primary/80" style="animation-delay: 0.12s"></span>
+              <span class="wave-bar w-1.5 h-12 rounded-full bg-primary" style="animation-delay: 0.2s"></span>
+              <span class="wave-bar w-1.5 h-8 rounded-full bg-primary/80" style="animation-delay: 0.28s"></span>
+              <span class="wave-bar w-1.5 h-14 rounded-full bg-primary" style="animation-delay: 0.36s"></span>
+              <span class="wave-bar w-1.5 h-9 rounded-full bg-primary/70" style="animation-delay: 0.44s"></span>
+              <span class="wave-bar w-1.5 h-12 rounded-full bg-primary" style="animation-delay: 0.52s"></span>
+              <span class="wave-bar w-1.5 h-6 rounded-full bg-primary/60" style="animation-delay: 0.6s"></span>
+              <span class="wave-bar w-1.5 h-10 rounded-full bg-primary/80" style="animation-delay: 0.68s"></span>
+              <span class="wave-bar w-1.5 h-14 rounded-full bg-primary" style="animation-delay: 0.76s"></span>
+              <span class="wave-bar w-1.5 h-8 rounded-full bg-primary/70" style="animation-delay: 0.84s"></span>
+              <span class="wave-bar w-1.5 h-12 rounded-full bg-primary" style="animation-delay: 0.92s"></span>
+              <span class="wave-bar w-1.5 h-7 rounded-full bg-primary/60" style="animation-delay: 1.0s"></span>
+              <span class="wave-bar w-1.5 h-10 rounded-full bg-primary/80" style="animation-delay: 1.08s"></span>
+              <span class="wave-bar w-1.5 h-12 rounded-full bg-primary" style="animation-delay: 1.16s"></span>
+              <span class="wave-bar w-1.5 h-6 rounded-full bg-primary/60" style="animation-delay: 1.24s"></span>
+            </div>
+
+            <!-- Dialogue-State Stepper -->
+            <div aria-label="Dialogue state progress" class="grid grid-cols-2 sm:grid-cols-5 gap-gutter-sm pt-gutter-xs">
+              <div class="rounded-md bg-success-container/50 border border-success/40 px-gutter-sm py-gutter-xs flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-title-md text-success" aria-hidden="true">check_circle</span>
+                <span class="font-label text-label-sm text-on-success-container">Greeting</span>
+              </div>
+              <div class="rounded-md bg-success-container/50 border border-success/40 px-gutter-sm py-gutter-xs flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-title-md text-success" aria-hidden="true">check_circle</span>
+                <span class="font-label text-label-sm text-on-success-container">ID Check</span>
+              </div>
+              <div class="rounded-md bg-success-container/50 border border-success/40 px-gutter-sm py-gutter-xs flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-title-md text-success" aria-hidden="true">check_circle</span>
+                <span class="font-label text-label-sm text-on-success-container">Intent</span>
+              </div>
+              <div class="rounded-md bg-primary-container border border-primary/50 px-gutter-sm py-gutter-xs flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">radio_button_checked</span>
+                <span class="font-label text-label-sm text-on-primary-container">Booking</span>
+              </div>
+              <div class="rounded-md bg-surface-container-low border border-outline-variant px-gutter-sm py-gutter-xs flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">chat</span>
+                <span class="font-label text-label-sm text-on-surface-variant">WhatsApp</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chat-Style Live Transcript -->
+          <div class="rounded-lg bg-surface-container border border-outline-variant p-gutter-md flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <h2 class="font-title text-title-md text-on-surface">Live Transcript</h2>
+              <span class="font-mono text-mono-sm text-on-surface-variant">Auto-translated · Hinglish → EN</span>
+            </div>
+
+            <div class="flex flex-col gap-gutter-md">
+              <!-- AI Bubble -->
+              <div class="flex flex-col items-end gap-gutter-xs">
+                <span class="font-label text-label-sm text-primary">CareDesk AI · 10:41 AM</span>
+                <div class="max-w-xl rounded-lg bg-primary-container/60 border border-primary/30 px-gutter-md py-gutter-sm">
+                  <p class="font-body text-body-md text-on-surface text-pretty">Namaste Rohan ji! Welcome to Apollo CareDesk. How can I help you today?</p>
+                </div>
+              </div>
+
+              <!-- Patient Bubble -->
+              <div class="flex flex-col items-start gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-surface-variant">Rohan Verma · 10:41 AM</span>
+                <div class="max-w-xl rounded-lg bg-surface-container-high border border-outline-variant px-gutter-md py-gutter-sm">
+                  <p class="font-body text-body-md text-on-surface text-pretty">Mujhe kal doctor ka appointment chahiye, subah 10 baje Cardiology mein.</p>
+                </div>
+              </div>
+
+              <!-- AI Bubble -->
+              <div class="flex flex-col items-end gap-gutter-xs">
+                <span class="font-label text-label-sm text-primary">CareDesk AI · 10:42 AM</span>
+                <div class="max-w-xl rounded-lg bg-primary-container/60 border border-primary/30 px-gutter-md py-gutter-sm">
+                  <p class="font-body text-body-md text-on-surface text-pretty">Bilkul, Dr. Ananya Sharma ke paas kal 10:15 AM ka slot available hai. Kya main confirm kar doon aur WhatsApp par prep instructions bhej doon?</p>
+                </div>
+              </div>
+
+              <!-- Patient Bubble -->
+              <div class="flex flex-col items-start gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-surface-variant">Rohan Verma · 10:42 AM</span>
+                <div class="max-w-xl rounded-lg bg-surface-container-high border border-outline-variant px-gutter-md py-gutter-sm">
+                  <p class="font-body text-body-md text-on-surface text-pretty">Haan ji, confirm kar dijiye.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Panel: Agent Brain, Tool Calls, RAG Source, Guardrail -->
+        <aside class="xl:col-span-4 flex flex-col gap-gutter-md">
+
+          <!-- Guardrail Status Badge Card -->
+          <div class="rounded-lg bg-success-container/40 border border-success/40 p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-headline-md text-success" aria-hidden="true">verified_user</span>
+              <div>
+                <p class="font-label text-label-lg text-on-success-container">Safety rules: clear · 41 ms</p>
+                <p class="font-body text-body-sm text-on-surface-variant">Zero red-flag symptoms detected</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Agent Brain Card -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-lg bg-surface-container border border-outline-variant p-gutter-md flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">psychology</span>
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Agent Brain</h2>
+              </div>
+              <span class="rounded-full bg-primary-container text-on-primary-container px-gutter-sm py-gutter-xs font-label text-label-sm">Booking Slot</span>
+            </header>
+
+            <div class="rounded-md bg-surface-container-low border border-outline-variant p-gutter-sm flex flex-col gap-gutter-xs">
+              <p class="font-label text-label-sm text-on-surface-variant">Current Intent</p>
+              <p class="font-body text-body-md text-on-surface">Book Cardiology OPD · Tomorrow 10:15 AM</p>
+            </div>
+
+            <!-- Tool Calls Log -->
+            <div class="flex flex-col gap-gutter-sm">
+              <h3 class="font-label text-label-sm text-on-surface-variant uppercase">Tool Calls</h3>
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between rounded-md bg-surface-container-low px-gutter-sm py-gutter-xs border border-outline-variant">
+                  <span class="font-body text-body-sm text-on-surface">Scheduling</span>
+                  <span class="font-mono text-mono-sm text-success">200 OK · 62 ms</span>
+                </div>
+                <div class="flex items-center justify-between rounded-md bg-surface-container-low px-gutter-sm py-gutter-xs border border-outline-variant">
+                  <span class="font-body text-body-sm text-on-surface">Records</span>
+                  <span class="font-mono text-mono-sm text-success">Verified · 48 ms</span>
+                </div>
+                <div class="flex items-center justify-between rounded-md bg-surface-container-low px-gutter-sm py-gutter-xs border border-outline-variant">
+                  <span class="font-body text-body-sm text-on-surface">Queue</span>
+                  <span class="font-mono text-mono-sm text-primary">Slot #14 held</span>
+                </div>
+                <div class="flex items-center justify-between rounded-md bg-surface-container-low px-gutter-sm py-gutter-xs border border-outline-variant">
+                  <span class="font-body text-body-sm text-on-surface">Billing</span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant">OPD ₹800 est.</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- RAG Source Card -->
+          <article class="rounded-lg bg-surface-container border border-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">menu_book</span>
+                <h2 class="font-title text-title-md text-on-surface">Approved SOP: Cardiology prep</h2>
+              </div>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-variant text-pretty">
+              Advise patient to bring prior ECG reports and fast for 4 hours if lipid profile is ordered. Auto-attach WhatsApp checklist upon confirmation.
+            </p>
+          </article>
+
+        </aside>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

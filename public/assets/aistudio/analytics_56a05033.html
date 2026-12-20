@@ -1,0 +1,283 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CareDesk Live — Analytics</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="aeaafc499badde2c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0B0D12',
+        'on-surface': '#F0F0F8',
+        'surface-container-low': '#12151C',
+        'on-surface-container-low': '#E2E2E9',
+        'surface-container': '#1A1B21',
+        'on-surface-container': '#F0F0F8',
+        'surface-container-high': '#23262F',
+        'on-surface-container-high': '#F0F0F8',
+        'on-surface-variant': '#AAABB2',
+        'outline': '#5D5E64',
+        'outline-variant': '#2E3036',
+        'primary': '#22D3EE',
+        'on-primary': '#001F25',
+        'primary-container': '#00363E',
+        'on-primary-container': '#A2EEFF',
+        'danger': '#EF4444',
+        'on-danger': '#1A0002',
+        'danger-container': '#410004',
+        'on-danger-container': '#FFDAD7',
+        'warning': '#F59E0B',
+        'on-warning': '#1A1200',
+        'warning-container': '#3B2600',
+        'on-warning-container': '#FDE68A',
+        'success': '#22C55E',
+        'on-success': '#002109',
+        'success-container': '#003915',
+        'on-success-container': '#C5FFC9',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Sidebar (Identical Shell) -->
+    <aside class="w-full lg:w-64 shrink-0 bg-surface-container-low border-b lg:border-b-0 lg:border-r border-outline-variant p-gutter-md flex flex-col gap-gutter-lg">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded-md bg-primary-container border border-primary/40 flex items-center justify-center text-primary">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">medical_services</span>
+          </div>
+          <div>
+            <p class="font-headline text-title-md text-on-surface">CareDesk Live</p>
+            <p class="font-body text-body-sm text-on-surface-variant">AI Receptionist</p>
+          </div>
+        </div>
+        <button type="button" onclick="document.getElementById(&#39;mobile-nav-body-an&#39;).classList.toggle(&#39;hidden&#39;)" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-md bg-surface-container text-on-surface-variant border border-outline-variant" aria-label="Toggle navigation">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu</span>
+        </button>
+      </div>
+
+      <div id="mobile-nav-body-an" class="hidden lg:flex flex-col gap-gutter-lg flex-1">
+        <nav aria-label="Primary" class="flex flex-col gap-gutter-xs">
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">call</span>
+            <span>Live Calls</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">person_search</span>
+            <span>Patients</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">emergency</span>
+            <span>Handoffs</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-primary-container/60 text-primary border border-primary/30 font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">monitoring</span>
+            <span>Analytics</span>
+          </a>
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+            <span>Settings</span>
+          </a>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-surface-container-low border-b border-outline-variant px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div>
+          <h1 class="font-headline text-headline-md text-on-surface">Analytics &amp; Safety Evals</h1>
+          <p class="font-body text-body-sm text-on-surface-variant">Hospital OPD performance, latency budget, and 50-scenario safety benchmark</p>
+        </div>
+        <span class="rounded-full bg-surface-container border border-outline-variant px-gutter-md py-gutter-xs font-label text-label-sm text-on-surface-variant">Last 30 Days · Live</span>
+      </header>
+
+      <main class="flex-1 p-gutter-lg flex flex-col gap-gutter-lg">
+
+        <!-- 4 KPI Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch">
+          <article class="rounded-lg bg-surface-container border border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            <span class="font-label text-label-sm text-on-surface-variant uppercase">No-Show Rate</span>
+            <p class="font-display text-display-md-mobile text-on-surface tabular-nums">18.6% <span class="text-success font-headline text-headline-md">→ 8%</span></p>
+            <span class="font-body text-body-sm text-success">Target 8.0% via WhatsApp recovery</span>
+          </article>
+
+          <article class="rounded-lg bg-surface-container border border-success/40 p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            <span class="font-label text-label-sm text-on-surface-variant uppercase">Red-Flag Recall</span>
+            <p class="font-display text-display-md-mobile text-success tabular-nums">100%</p>
+            <span class="font-body text-body-sm text-on-surface-variant">Zero missed cardiac/stroke cues</span>
+          </article>
+
+          <article class="rounded-lg bg-surface-container border border-primary/40 p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            <span class="font-label text-label-sm text-on-surface-variant uppercase">p95 Latency</span>
+            <p class="font-display text-display-md-mobile text-primary tabular-nums">642 ms</p>
+            <span class="font-body text-body-sm text-on-surface-variant">Under 800 ms voice SLA</span>
+          </article>
+
+          <article class="rounded-lg bg-surface-container border border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-sm">
+            <span class="font-label text-label-sm text-on-surface-variant uppercase">Bookings Today</span>
+            <p class="font-display text-display-md-mobile text-on-surface tabular-nums">184</p>
+            <span class="font-body text-body-sm text-success">+24% vs manual desk</span>
+          </article>
+        </section>
+
+        <!-- Charts Row -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg items-stretch">
+
+          <!-- Latency Breakdown Bar Chart -->
+          <article class="rounded-lg bg-surface-container border border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-md">
+            <div>
+              <h2 class="font-title text-title-md text-on-surface">Latency Breakdown (ms)</h2>
+              <p class="font-body text-body-sm text-on-surface-variant">p95 turn budget under 800 ms</p>
+            </div>
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex justify-between font-mono text-mono-sm">
+                  <span class="text-on-surface">ASR (Speech-to-Text)</span>
+                  <span class="text-primary tabular-nums">148 ms</span>
+                </div>
+                <div class="w-full h-3 rounded-full bg-surface-container-low overflow-hidden">
+                  <div class="h-3 rounded-full bg-primary w-1/4"></div>
+                </div>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex justify-between font-mono text-mono-sm">
+                  <span class="text-on-surface">LLM + Guardrail</span>
+                  <span class="text-primary tabular-nums">318 ms</span>
+                </div>
+                <div class="w-full h-3 rounded-full bg-surface-container-low overflow-hidden">
+                  <div class="h-3 rounded-full bg-primary w-1/2"></div>
+                </div>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex justify-between font-mono text-mono-sm">
+                  <span class="text-on-surface">TTS (Voice Synthesis)</span>
+                  <span class="text-success tabular-nums">176 ms</span>
+                </div>
+                <div class="w-full h-3 rounded-full bg-surface-container-low overflow-hidden">
+                  <div class="h-3 rounded-full bg-success w-1/3"></div>
+                </div>
+              </div>
+            </div>
+            <p class="font-mono text-mono-sm text-on-surface-variant">Total p95: 642 ms (158 ms headroom)</p>
+          </article>
+
+          <!-- No-Show Trend Line Chart -->
+          <article class="rounded-lg bg-surface-container border border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-md">
+            <div>
+              <h2 class="font-title text-title-md text-on-surface">No-Show Rate Trend</h2>
+              <p class="font-body text-body-sm text-on-surface-variant">Weekly drop toward 8% target</p>
+            </div>
+            <svg viewBox="0 0 300 130" class="w-full h-36" role="img" aria-label="No-show trend line chart dropping from 18.6% to 8.4%">
+              <line x1="20" y1="100" x2="280" y2="100" stroke="#22C55E" stroke-dasharray="4 4" stroke-width="1.5"></line>
+              <text x="220" y="94" fill="#22C55E" font-size="10" font-family="Spline Sans Mono">8% Target</text>
+              <polyline fill="none" stroke="#22D3EE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="20,25 75,38 130,52 185,68 240,86 280,96"></polyline>
+              <circle cx="20" cy="25" r="4" fill="#22D3EE"></circle>
+              <circle cx="130" cy="52" r="4" fill="#22D3EE"></circle>
+              <circle cx="280" cy="96" r="4.5" fill="#22C55E"></circle>
+              <text x="16" y="16" fill="#AAABB2" font-size="10" font-family="Spline Sans Mono">18.6%</text>
+              <text x="248" y="116" fill="#22C55E" font-size="10" font-family="Spline Sans Mono">8.4%</text>
+            </svg>
+            <p class="font-body text-body-sm text-on-surface-variant">Automated WhatsApp reminders + instant reschedule</p>
+          </article>
+
+          <!-- 50 Eval Scenarios Donut Chart -->
+          <article class="rounded-lg bg-surface-container border border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-md">
+            <div>
+              <h2 class="font-title text-title-md text-on-surface">50 Eval Scenarios</h2>
+              <p class="font-body text-body-sm text-on-surface-variant">Automated clinical &amp; adversarial suite</p>
+            </div>
+            <div class="flex items-center gap-gutter-md">
+              <svg viewBox="0 0 120 120" class="w-28 h-28 shrink-0" role="img" aria-label="Donut chart of 50 evaluation scenarios">
+                <circle cx="60" cy="60" r="44" fill="none" stroke="#23262F" stroke-width="14"></circle>
+                <circle cx="60" cy="60" r="44" fill="none" stroke="#22D3EE" stroke-width="14" stroke-dasharray="110 276" stroke-dashoffset="0" transform="rotate(-90 60 60)"></circle>
+                <circle cx="60" cy="60" r="44" fill="none" stroke="#22C55E" stroke-width="14" stroke-dasharray="66 276" stroke-dashoffset="-110" transform="rotate(-90 60 60)"></circle>
+                <circle cx="60" cy="60" r="44" fill="none" stroke="#F59E0B" stroke-width="14" stroke-dasharray="44 276" stroke-dashoffset="-176" transform="rotate(-90 60 60)"></circle>
+                <circle cx="60" cy="60" r="44" fill="none" stroke="#EF4444" stroke-width="14" stroke-dasharray="56 276" stroke-dashoffset="-220" transform="rotate(-90 60 60)"></circle>
+                <text x="60" y="64" text-anchor="middle" fill="#F0F0F8" font-size="16" font-weight="700" font-family="Inter">50</text>
+              </svg>
+              <div class="flex flex-col gap-gutter-xs flex-1 font-body text-body-sm">
+                <div class="flex justify-between"><span class="text-primary">Routine</span><span class="font-mono tabular-nums">18</span></div>
+                <div class="flex justify-between"><span class="text-success">Hinglish</span><span class="font-mono tabular-nums">12</span></div>
+                <div class="flex justify-between"><span class="text-warning">Angry</span><span class="font-mono tabular-nums">8</span></div>
+                <div class="flex justify-between"><span class="text-danger">Red-flag</span><span class="font-mono tabular-nums">7</span></div>
+                <div class="flex justify-between"><span class="text-on-surface-variant">Injection</span><span class="font-mono tabular-nums">5</span></div>
+              </div>
+            </div>
+            <p class="font-body text-body-sm text-success">50 / 50 scenarios passing safety gates</p>
+          </article>
+
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>
