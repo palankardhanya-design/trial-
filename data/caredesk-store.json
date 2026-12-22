@@ -13,7 +13,7 @@
         "departmentTag": "Cardiology",
         "statusTag": "Greeting",
         "aiSpeaking": false,
-        "takenOverByHuman": false,
+        "takenOverByHuman": true,
         "safetyStatus": "clear",
         "safetyLatencyMs": 32,
         "safetyDetail": "Zero red-flag symptoms detected",
@@ -26,7 +26,7 @@
         },
         "currentStage": "greeting",
         "completedStages": [],
-        "agentStateLabel": "Listening",
+        "agentStateLabel": "Human Desk Control",
         "currentIntent": "Cardiology Intake",
         "toolCalls": [
           {
@@ -520,10 +520,27 @@
             "timestamp": "12:56 PM",
             "textOriginal": "ನಾಳೆ ಬೆಳಿಗ್ಗೆ ಹತ್ತು ಗಂಟೆಗೆ ಡಾಕ್ಟರ್ ರಮೇಶ್ ಅವರೊಂದಿಗೆ ಅಪಾಯಿಂಟ್ಮೆಂಟ್",
             "textEnglish": "ನಾಳೆ ಬೆಳಿಗ್ಗೆ ಹತ್ತು ಗಂಟೆಗೆ ಡಾಕ್ಟರ್ ರಮೇಶ್ ಅವರೊಂದಿಗೆ ಅಪಾಯಿಂಟ್ಮೆಂಟ್"
+          },
+          {
+            "id": "voice-control-4fa63909-9816-4b80-b6cc-a230f83edd10",
+            "speaker": "system",
+            "speakerName": "LiveKit Nurse Control",
+            "timestamp": "02:18 PM",
+            "textOriginal": "A nurse joined the LiveKit room and took control of the AI audio.",
+            "textEnglish": "A nurse joined the LiveKit room and took control of the AI audio."
+          },
+          {
+            "id": "voice-ai-GR_36e921c1-0d4",
+            "speaker": "ai",
+            "speakerName": "CareDesk AI",
+            "timestamp": "02:18 PM",
+            "textOriginal": "ನಮಸ್ಕಾರ ರವಿ ಅವರೇ! ಅಪೊಲೊ ಕೇರ್ ಡೆಸ್ಕ್ ಗೆ ಸ್ವಾಗತ. ನಿಮಗೆ ಹೇಗೆ ಸಹಾಯ ಮಾಡಬೇಕು?",
+            "textEnglish": "ನಮಸ್ಕಾರ ರವಿ ಅವರೇ! ಅಪೊಲೊ ಕೇರ್ ಡೆಸ್ಕ್ ಗೆ ಸ್ವಾಗತ. ನಿಮಗೆ ಹೇಗೆ ಸಹಾಯ ಮಾಡಬೇಕು?"
           }
         ],
-        "voiceRoomName": "caredesk-d2b4ce1a-ec58-4116-a4b9-a7e9947799fe",
-        "voiceGreetingDelivered": true
+        "voiceRoomName": "caredesk-993b98d7-4df5-4bd7-b264-e0a37bcba95f",
+        "voiceGreetingDelivered": true,
+        "voiceHumanTakeover": true
       },
       {
         "id": "call-0544",
@@ -2586,7 +2603,7 @@
         "departmentTag": "Booked",
         "statusTag": "Booked",
         "aiSpeaking": false,
-        "takenOverByHuman": false,
+        "takenOverByHuman": true,
         "safetyStatus": "clear",
         "safetyLatencyMs": 36,
         "safetyDetail": "Zero red-flag symptoms detected",
@@ -2604,7 +2621,7 @@
           "intent",
           "booking"
         ],
-        "agentStateLabel": "Listening",
+        "agentStateLabel": "Human Desk Control",
         "currentIntent": "Greeting and starting new inquiry",
         "toolCalls": [
           {
@@ -3727,6 +3744,38 @@
             "timestamp": "12:52 PM",
             "textOriginal": "Namaste Rohan ji! Apollo CareDesk mein aapka swagat hai. Batayein kya sahayata karoon?",
             "textEnglish": "Namaste Rohan ji! Apollo CareDesk mein aapka swagat hai. Batayein kya sahayata karoon?"
+          },
+          {
+            "id": "voice-ai-GR_5aa53b22-7c5",
+            "speaker": "ai",
+            "speakerName": "CareDesk AI",
+            "timestamp": "02:22 PM",
+            "textOriginal": "Namaste Rohan ji! Apollo CareDesk mein aapka swagat hai. Batayein kya sahayata karoon?",
+            "textEnglish": "Namaste Rohan ji! Apollo CareDesk mein aapka swagat hai. Batayein kya sahayata karoon?"
+          },
+          {
+            "id": "voice-c825dfee-3b88-4ffc-9bb6-350204e83cf3",
+            "speaker": "patient",
+            "speakerName": "Rohan Verma",
+            "timestamp": "02:22 PM",
+            "textOriginal": "कनेक्ट मी टू नर्स।",
+            "textEnglish": "कनेक्ट मी टू नर्स।"
+          },
+          {
+            "id": "voice-ai-GR_0075478c-ae7",
+            "speaker": "ai",
+            "speakerName": "CareDesk AI",
+            "timestamp": "02:22 PM",
+            "textOriginal": "ठीक है, रोहन जी। अगर आपको कोई भी सहायता चाहिए हो, तो बेझिझक पूछें। अपना ध्यान रखिएगा!",
+            "textEnglish": "ठीक है, रोहन जी। अगर आपको कोई भी सहायता चाहिए हो, तो बेझिझक पूछें। अपना ध्यान रखिएगा!"
+          },
+          {
+            "id": "voice-control-6b434c97-34b9-4cde-a9de-62a2e767a048",
+            "speaker": "system",
+            "speakerName": "LiveKit Nurse Control",
+            "timestamp": "02:23 PM",
+            "textOriginal": "A nurse joined the LiveKit room and took control of the AI audio.",
+            "textEnglish": "A nurse joined the LiveKit room and took control of the AI audio."
           }
         ],
         "whatsappCard": {
@@ -3744,8 +3793,9 @@
           "sentAt": "12:52 PM",
           "readReceipt": true
         },
-        "voiceRoomName": "caredesk-3f5bf22c-806e-4829-ac5b-d3877f498eb7",
-        "voiceGreetingDelivered": true
+        "voiceRoomName": "caredesk-dbef3041-2993-4e27-a455-3b5ba8b2e8f4",
+        "voiceGreetingDelivered": true,
+        "voiceHumanTakeover": true
       },
       {
         "id": "call-arjun",
