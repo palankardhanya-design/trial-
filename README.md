@@ -62,6 +62,8 @@ the browser):
 - `CAREDESK_AGENT_TOKEN` (separate agent-to-Express credential; at least 32 characters)
 - `CAREDESK_API_URL` (optional; defaults to `http://localhost:3000`)
 
+Optional WhatsApp booking confirmations use Meta WhatsApp Business Cloud API. Set `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TEMPLATE_NAME`, and optionally `WHATSAPP_TEMPLATE_LANGUAGE` and `WHATSAPP_GRAPH_API_VERSION` in the server's `.env`. Create and get approval for a Utility template whose body uses six positional placeholders for patient first name, department, doctor, date/time, queue token, and prep note. During a live booking, CareDesk asks for the recipient's WhatsApp number and asks permission before sending. The recipient number is kept in memory during the booking, masked in the dashboard, and omitted from the stored and live transcript. The Meta business phone number is the sender. If Meta credentials or an approved template are missing, CareDesk still reports the appointment booking accurately and does not claim that WhatsApp was sent.
+
 Enter the caller or nurse access code in the LiveKit panel. A nurse joins the same room from a
 second browser and uses the separately configured nurse code. Nurse tokens cannot publish audio
 until the agent explicitly accepts **Take over AI audio**; the UI waits for that acknowledgment

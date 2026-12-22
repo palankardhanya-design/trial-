@@ -43,6 +43,9 @@ export interface WhatsAppConfirmation {
   prepNote: string;
   sentAt: string;
   readReceipt: boolean;
+  deliveryStatus?: 'pending' | 'sent' | 'failed' | 'not_sent';
+  destinationMasked?: string;
+  providerMessageId?: string;
 }
 
 export interface LiveCall {

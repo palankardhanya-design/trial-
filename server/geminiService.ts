@@ -319,6 +319,7 @@ function executeHospitalTool(
     const dateTimeLabel = matchedSlot.timeLabel;
     const token = matchedSlot.token;
     const nowTime = formatNowTime();
+    const whatsappPending = args.deferWhatsAppDispatch === true;
 
     const waCard: WhatsAppConfirmation = {
       id: `wa-${Date.now()}`,
@@ -332,8 +333,9 @@ function executeHospitalTool(
       dateTime: dateTimeLabel,
       token,
       prepNote: `Prep note: ${sop.guidance}`,
-      sentAt: nowTime,
-      readReceipt: true,
+      sentAt: whatsappPending ? '' : nowTime,
+      readReceipt: false,
+      deliveryStatus: whatsappPending ? 'pending' : 'sent',
     };
     call.whatsappCard = waCard;
     call.statusTag = 'Booked';
@@ -342,12 +344,14 @@ function executeHospitalTool(
     const patient = state.patients.find((p) => p.id === call.patientId);
     if (patient) {
       patient.activeWhatsappCard = waCard;
-      patient.journeyStatusLabel = 'Booked · WhatsApp Sent';
+      patient.journeyStatusLabel = whatsappPending ? 'Booked · WhatsApp pending' : 'Booked · WhatsApp Sent';
       patient.steps.push({
         stepNumber: patient.steps.length + 1,
         title: `${patient.steps.length + 1}. WhatsApp Booking Confirmation`,
         timestamp: `Today · ${nowTime}`,
-        description: `Sent digital token ${token} for ${doctorName} (${dateTimeLabel}) with ${sop.title}.`,
+        description: whatsappPending
+          ? `Booking confirmed for token ${token}; WhatsApp delivery is pending.`
+          : `Sent digital token ${token} for ${doctorName} (${dateTimeLabel}) with ${sop.title}.`,
         iconType: 'whatsapp',
         tone: 'emerald',
       });
@@ -364,9 +368,9 @@ function executeHospitalTool(
     });
     executedTraces.push({
       name: 'Queue',
-      status: `Token ${token}`,
-      detail: 'WhatsApp dispatched',
-      tone: 'success',
+      status: whatsappPending ? 'WhatsApp pending' : `Token ${token}`,
+      detail: whatsappPending ? 'Awaiting Meta Cloud API delivery' : 'WhatsApp dispatched',
+      tone: whatsappPending ? 'info' : 'success',
     });
     executedTraces.push({
       name: 'Billing',
@@ -380,7 +384,7 @@ function executeHospitalTool(
       token,
       doctorName,
       dateTimeLabel,
-      whatsappDispatched: true,
+      whatsappDispatched: !whatsappPending,
       prepNote: sop.guidance,
     };
   }
@@ -466,7 +470,8 @@ export function getAvailableVoiceAppointmentSlots(
 export function bookVoiceAppointment(
   callId: string,
   slotId: string,
-  activeStore: CareDeskStore = store
+  activeStore: CareDeskStore = store,
+  deferWhatsAppDispatch = false
 ): VoiceAppointmentBookingResult {
   const version = activeStore.getVersion();
   const state = structuredClone(activeStore.getState());
@@ -486,6 +491,7 @@ export function bookVoiceAppointment(
       doctorName: slot.doctorName,
       dateTimeLabel: slot.timeLabel,
       callerConfirmedSlot: true,
+      deferWhatsAppDispatch,
     },
     traces,
     state,
@@ -495,7 +501,7 @@ export function bookVoiceAppointment(
 
   call.currentStage = 'whatsapp';
   call.currentIntent = `Appointment booking · ${slot.department}`;
-  call.agentStateLabel = 'Confirmed & Sent';
+  call.agentStateLabel = deferWhatsAppDispatch ? 'Booking confirmed · WhatsApp pending' : 'Confirmed & Sent';
   call.toolCalls = traces;
   activeStore.commitSnapshot(state, slots, 'state_updated', state, version);
 

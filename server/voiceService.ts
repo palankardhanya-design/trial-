@@ -8,6 +8,12 @@ import {
 } from './geminiService.ts';
 import { runDeterministicGuardrail } from './guardrails.ts';
 import type { CallLanguage, LiveCall, TranscriptMessage } from '../src/types/caredesk.ts';
+import {
+  maskWhatsAppNumber,
+  normalizeWhatsAppNumber,
+  sendWhatsAppAppointmentConfirmation,
+  type WhatsAppDeliveryResult,
+} from './whatsapp.ts';
 
 export class VoiceCallNotFoundError extends Error {
   constructor(callId: string) {
@@ -33,6 +39,11 @@ interface PendingVoiceBooking {
   department: string;
   expiresAt: number;
   awaitingDepartmentChoice?: boolean;
+  awaitingWhatsAppNumber?: boolean;
+  awaitingWhatsAppConsent?: boolean;
+  awaitingBookingWithoutWhatsApp?: boolean;
+  whatsappNumber?: string;
+  suppressTranscriptPreview?: boolean;
 }
 
 const pendingBookingsByStore = new WeakMap<CareDeskStore, Map<string, PendingVoiceBooking>>();
@@ -86,6 +97,89 @@ function isConfirmation(text: string): boolean {
 function isCancellation(text: string): boolean {
   return /\b(?:cancel|stop booking|don't book|do not book|not now|no thanks|never mind)\b/i.test(
     text
+  );
+}
+
+function isConsentDecline(text: string): boolean {
+  return /^(?:no|no thanks|no thank you|don't send|do not send|not on whatsapp|without whatsapp)[.! ]*$/i.test(
+    text.trim()
+  );
+}
+
+function whatsappPrompt(
+  language: CallLanguage,
+  stage: 'number' | 'consent' | 'declined' | 'consent-again',
+  lastFour = ''
+): string {
+  if (language === 'English') {
+    if (stage === 'number') return 'What WhatsApp number should I send your appointment confirmation to? Please include the country code, or say your 10-digit Indian mobile number.';
+    if (stage === 'consent') return `I heard a number ending in ${lastFour}. May I send your appointment details to that WhatsApp number?`;
+    if (stage === 'declined') return 'No problem. I can still book the appointment without WhatsApp. Would you like me to continue?';
+    return `Please say yes or no: may I send the appointment details to the WhatsApp number ending in ${lastFour}?`;
+  }
+  if (stage === 'number') return 'Aapki appointment confirmation kis WhatsApp number par bhejoon? Country code ke saath batayein, ya apna 10-digit Indian mobile number boliye.';
+  if (stage === 'consent') return `Maine ${lastFour} par khatam hone wala number suna. Kya main appointment details us WhatsApp number par bhej doon?`;
+  if (stage === 'declined') return 'Theek hai. Main WhatsApp ke bina bhi appointment book kar sakta hoon. Kya main aage badhoon?';
+  return `Kripya haan ya nahin kahiye: kya main ${lastFour} par khatam hone wale WhatsApp number par appointment details bhejoon?`;
+}
+
+function updateVoiceWhatsAppDelivery(
+  callId: string,
+  recipient: string | undefined,
+  result: WhatsAppDeliveryResult | { status: 'not_sent' },
+  activeStore: CareDeskStore
+): void {
+  const version = activeStore.getVersion();
+  const state = structuredClone(activeStore.getState());
+  const call = state.calls.find((candidate) => candidate.id === callId);
+  if (!call?.whatsappCard) throw new VoiceCallNotFoundError(callId);
+
+  const deliveryStatus = result.status === 'not_configured'
+    ? 'not_sent'
+    : result.status;
+  call.whatsappCard.deliveryStatus = deliveryStatus;
+  call.whatsappCard.destinationMasked = recipient ? maskWhatsAppNumber(recipient) : undefined;
+  call.whatsappCard.sentAt = deliveryStatus === 'sent' ? formatNowTime() : '';
+  call.whatsappCard.readReceipt = false;
+  if (result.status === 'sent') call.whatsappCard.providerMessageId = result.messageId;
+  call.agentStateLabel = deliveryStatus === 'sent' ? 'Confirmed & WhatsApp sent' : 'Booked · WhatsApp not sent';
+  const queueTrace = call.toolCalls.find((trace) => trace.name === 'Queue');
+  if (queueTrace) {
+    queueTrace.status = deliveryStatus === 'sent' ? 'WhatsApp sent' : 'WhatsApp not sent';
+    queueTrace.detail = deliveryStatus === 'sent'
+      ? 'Meta Cloud API accepted the message'
+      : deliveryStatus === 'failed'
+        ? 'Meta Cloud API did not accept the message'
+        : 'No WhatsApp message was sent';
+    queueTrace.tone = deliveryStatus === 'sent' ? 'success' : 'warning';
+  }
+
+  const patient = state.patients.find((candidate) => candidate.id === call.patientId);
+  if (patient) {
+    if (recipient) {
+      const masked = maskWhatsAppNumber(recipient);
+      call.phoneMasked = masked;
+      patient.phoneMasked = masked;
+    }
+    patient.activeWhatsappCard = call.whatsappCard;
+    patient.journeyStatusLabel = deliveryStatus === 'sent'
+      ? 'Booked · WhatsApp Sent'
+      : 'Booked · WhatsApp Not Sent';
+    const lastStep = patient.steps.at(-1);
+    if (lastStep?.iconType === 'whatsapp') {
+      lastStep.description = deliveryStatus === 'sent'
+        ? `Appointment confirmation sent to ${maskWhatsAppNumber(recipient ?? '')}.`
+        : 'Appointment confirmed; WhatsApp confirmation was not sent.';
+      lastStep.tone = deliveryStatus === 'sent' ? 'emerald' : 'amber';
+    }
+  }
+
+  activeStore.commitSnapshot(
+    state,
+    structuredClone(activeStore.getSlots()),
+    deliveryStatus === 'sent' ? 'whatsapp_sent' : 'state_updated',
+    deliveryStatus === 'sent' ? call.whatsappCard : state,
+    version
   );
 }
 
@@ -199,11 +293,15 @@ export async function screenVoiceTurn(
   }
 
   const guardrail = runDeterministicGuardrail(utterance);
+  const activePendingBooking = pendingBookings(activeStore).get(callId);
+  const collectingWhatsAppNumber = activePendingBooking?.awaitingWhatsAppNumber === true;
+  if (activePendingBooking) activePendingBooking.suppressTranscriptPreview = collectingWhatsAppNumber;
   if (guardrail.category === 'red_flag') {
     pendingBookings(activeStore).delete(callId);
     const result = await processLiveCallTurn(callId, utterance, {
       store: activeStore,
       languageOverride: currentCall.language,
+      recordPatientUtterance: !collectingWhatsAppNumber,
     });
     return {
       emergency: true,
@@ -221,8 +319,8 @@ export async function screenVoiceTurn(
     speaker: 'patient',
     speakerName: call.patientName,
     timestamp: formatNowTime(),
-    textOriginal: utterance,
-    textEnglish: utterance,
+    textOriginal: collectingWhatsAppNumber ? '[WhatsApp number provided]' : utterance,
+    textEnglish: collectingWhatsAppNumber ? '[WhatsApp number provided]' : utterance,
   });
   activeStore.commitSnapshot(
     state,
@@ -234,6 +332,57 @@ export async function screenVoiceTurn(
   return { emergency: false, humanTakeover: false };
 }
 
+async function completeVoiceBooking(
+  callId: string,
+  pendingBooking: PendingVoiceBooking,
+  sendToWhatsApp: boolean,
+  activeStore: CareDeskStore
+): Promise<VoiceReceptionTurnResult> {
+  if (!pendingBooking.slotId) throw new Error('A confirmed appointment slot is required.');
+  const booking = bookVoiceAppointment(callId, pendingBooking.slotId, activeStore, true);
+  if (!booking.booked) {
+    pendingBookings(activeStore).set(callId, {
+      department: pendingBooking.department,
+      awaitingDepartmentChoice: true,
+      expiresAt: Date.now() + PENDING_BOOKING_TTL_MS,
+    });
+    return {
+      response: voiceBookingText(findCall(activeStore, callId).language, 'no-slots', {
+        department: pendingBooking.department,
+      }),
+      bookingFlowActive: true,
+      bookingCompleted: false,
+    };
+  }
+
+  let delivery: WhatsAppDeliveryResult | { status: 'not_sent' } = { status: 'not_sent' };
+  const recipient = sendToWhatsApp ? pendingBooking.whatsappNumber : undefined;
+  const bookedCall = findCall(activeStore, callId);
+  if (recipient && bookedCall.whatsappCard) {
+    delivery = await sendWhatsAppAppointmentConfirmation(recipient, bookedCall.whatsappCard);
+  }
+  updateVoiceWhatsAppDelivery(callId, recipient, delivery, activeStore);
+  pendingBookings(activeStore).delete(callId);
+
+  const language = findCall(activeStore, callId).language;
+  const bookingText = voiceBookingText(language, 'booked', {
+    doctor: booking.doctorName,
+    department: booking.department,
+    time: booking.dateTimeLabel,
+    token: booking.token,
+  });
+  const deliveryText = delivery.status === 'sent'
+    ? ` I have sent the appointment confirmation to WhatsApp ending in ${maskWhatsAppNumber(recipient ?? '').replace('•••• ', '')}.`
+    : sendToWhatsApp
+      ? ' The appointment is booked, but I could not send the WhatsApp confirmation just now.'
+      : ' I did not send anything to WhatsApp.';
+  return {
+    response: `${bookingText}${deliveryText}`,
+    bookingFlowActive: false,
+    bookingCompleted: true,
+  };
+}
+
 export async function processVoiceReceptionTurn(
   callId: string,
   utterance: string,
@@ -243,11 +392,78 @@ export async function processVoiceReceptionTurn(
   const pending = pendingBookings(activeStore);
   const pendingBooking = pending.get(callId);
 
-  if (pendingBooking && isCancellation(utterance)) {
+  if (
+    pendingBooking &&
+    isCancellation(utterance) &&
+    !(pendingBooking.awaitingWhatsAppConsent && isConsentDecline(utterance))
+  ) {
     pending.delete(callId);
     return {
       response: voiceBookingText(currentCall.language, 'cancelled'),
       bookingFlowActive: false,
+      bookingCompleted: false,
+    };
+  }
+
+  if (pendingBooking?.awaitingWhatsAppNumber) {
+    const phoneNumber = normalizeWhatsAppNumber(utterance);
+    if (!phoneNumber) {
+      return {
+        response: whatsappPrompt(currentCall.language, 'number'),
+        bookingFlowActive: true,
+        bookingCompleted: false,
+      };
+    }
+    pendingBooking.whatsappNumber = phoneNumber;
+    pendingBooking.awaitingWhatsAppNumber = false;
+    pendingBooking.awaitingWhatsAppConsent = true;
+    pendingBooking.expiresAt = Date.now() + PENDING_BOOKING_TTL_MS;
+    return {
+      response: whatsappPrompt(currentCall.language, 'consent', phoneNumber.slice(-4)),
+      bookingFlowActive: true,
+      bookingCompleted: false,
+    };
+  }
+
+  if (pendingBooking?.awaitingWhatsAppConsent) {
+    if (isConfirmation(utterance)) {
+      return completeVoiceBooking(callId, pendingBooking, true, activeStore);
+    }
+    if (isConsentDecline(utterance)) {
+      pendingBooking.awaitingWhatsAppConsent = false;
+      pendingBooking.awaitingBookingWithoutWhatsApp = true;
+      return {
+        response: whatsappPrompt(currentCall.language, 'declined'),
+        bookingFlowActive: true,
+        bookingCompleted: false,
+      };
+    }
+    return {
+      response: whatsappPrompt(
+        currentCall.language,
+        'consent-again',
+        pendingBooking.whatsappNumber?.slice(-4) ?? ''
+      ),
+      bookingFlowActive: true,
+      bookingCompleted: false,
+    };
+  }
+
+  if (pendingBooking?.awaitingBookingWithoutWhatsApp) {
+    if (isConfirmation(utterance)) {
+      return completeVoiceBooking(callId, pendingBooking, false, activeStore);
+    }
+    if (isRejection(utterance)) {
+      pending.delete(callId);
+      return {
+        response: voiceBookingText(currentCall.language, 'cancelled'),
+        bookingFlowActive: false,
+        bookingCompleted: false,
+      };
+    }
+    return {
+      response: whatsappPrompt(currentCall.language, 'declined'),
+      bookingFlowActive: true,
       bookingCompleted: false,
     };
   }
@@ -270,29 +486,10 @@ export async function processVoiceReceptionTurn(
   }
 
   if (pendingBooking?.slotId && isConfirmation(utterance)) {
-    const booking = bookVoiceAppointment(callId, pendingBooking.slotId, activeStore);
-    if (booking.booked) {
-      pending.delete(callId);
-      return {
-        response: voiceBookingText(currentCall.language, 'booked', {
-          doctor: booking.doctorName,
-          department: booking.department,
-          time: booking.dateTimeLabel,
-          token: booking.token,
-        }),
-        bookingFlowActive: false,
-        bookingCompleted: true,
-      };
-    }
-    pending.set(callId, {
-      department: pendingBooking.department,
-      awaitingDepartmentChoice: true,
-      expiresAt: Date.now() + PENDING_BOOKING_TTL_MS,
-    });
+    pendingBooking.awaitingWhatsAppNumber = true;
+    pendingBooking.expiresAt = Date.now() + PENDING_BOOKING_TTL_MS;
     return {
-      response: voiceBookingText(currentCall.language, 'no-slots', {
-        department: pendingBooking.department,
-      }),
+      response: whatsappPrompt(currentCall.language, 'number'),
       bookingFlowActive: true,
       bookingCompleted: false,
     };
@@ -372,6 +569,7 @@ export async function processVoiceReceptionTurn(
   pending.set(callId, {
     slotId: selectedSlot.id,
     department: selectedSlot.department,
+    awaitingWhatsAppNumber: false,
     expiresAt: Date.now() + PENDING_BOOKING_TTL_MS,
   });
   return {
@@ -435,6 +633,11 @@ export function broadcastVoiceTranscriptPreview(
   activeStore: CareDeskStore = store
 ): void {
   findCall(activeStore, callId);
+  const pendingBooking = pendingBookings(activeStore).get(callId);
+  if (pendingBooking?.awaitingWhatsAppNumber || pendingBooking?.suppressTranscriptPreview) {
+    pendingBooking.suppressTranscriptPreview = false;
+    return;
+  }
   activeStore.broadcast('voice_transcript_preview', {
     callId,
     itemId,

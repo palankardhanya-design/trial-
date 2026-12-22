@@ -24,6 +24,14 @@ export const WhatsAppDeskCard: React.FC<WhatsAppDeskCardProps> = ({
     }
   };
 
+  const deliveryLabel = card.deliveryStatus === 'sent'
+    ? 'Sent'
+    : card.deliveryStatus === 'pending'
+      ? 'Sending'
+      : card.deliveryStatus === 'failed' || card.deliveryStatus === 'not_sent'
+        ? 'Not sent'
+        : card.status;
+
   return (
     <div className="w-full max-w-md mx-auto rounded-2xl bg-[#11181F] border border-[#1E293B] overflow-hidden shadow-2xl">
       {/* Official WhatsApp Header */}
@@ -43,7 +51,7 @@ export const WhatsAppDeskCard: React.FC<WhatsAppDeskCardProps> = ({
           </div>
         </div>
         <span className="text-xs font-medium text-[#4ADE80] bg-[#052E16]/70 border border-[#22C55E]/40 px-2.5 py-1 rounded-md whitespace-nowrap shrink-0">
-          {card.status}
+          {deliveryLabel}
         </span>
       </div>
 
@@ -78,9 +86,9 @@ export const WhatsAppDeskCard: React.FC<WhatsAppDeskCardProps> = ({
           <p className="text-xs text-[#94A3B8] leading-relaxed">{card.prepNote}</p>
 
           <div className="flex items-center justify-end gap-1.5 font-mono-tabular text-[11px] text-[#64748B]">
-            <span>{card.sentAt}</span>
+            <span>{card.sentAt || (card.deliveryStatus === 'pending' ? 'Sending…' : 'No delivery')}</span>
             <CheckCheck
-              className={`w-3.5 h-3.5 ${card.readReceipt ? 'text-[#38BDF8]' : 'text-[#64748B]'}`}
+              className={`w-3.5 h-3.5 ${card.readReceipt && card.deliveryStatus !== 'failed' && card.deliveryStatus !== 'not_sent' ? 'text-[#38BDF8]' : 'text-[#64748B]'}`}
             />
           </div>
         </div>
